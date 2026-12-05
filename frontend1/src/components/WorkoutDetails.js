@@ -1,20 +1,29 @@
+import { useState } from 'react'
 import { useWorkoutsContext } from '../hooks/useWorkoutsContext'
-import { workoutsUrl } from '../api'
+import { readApiResponse, workoutsUrl } from '../api'
 
 // date fns
 import formatDistanceToNow from 'date-fns/formatDistanceToNow'
 
 const WorkoutDetails = ({ workout }) => {
   const { dispatch } = useWorkoutsContext()
+  const [error, setError] = useState('')
 
   const handleClick = async () => {
-    const response = await fetch(workoutsUrl(workout._id), {
-      method: 'DELETE'
-    })
-    const json = await response.json()
+    try {
+      const response = await fetch(workoutsUrl(workout._id), {
+        method: 'DELETE'
+      })
+      const json = await readApiResponse(response)
 
-    if (response.ok) {
+      if (!response.ok) {
+        throw new Error(json.error || `Request failed with status ${response.status}`)
+      }
+
+      setError('')
       dispatch({type: 'DELETE_WORKOUT', payload: json})
+    } catch (error) {
+      setError(error.message)
     }
   }
 
@@ -27,6 +36,7 @@ const WorkoutDetails = ({ workout }) => {
       <p><strong>Course: </strong>{workout.course}</p>
       <p>{formatDistanceToNow(new Date(workout.createdAt), { addSuffix: true })}</p>
       <span className="material-symbols-outlined" onClick={handleClick}>delete</span>
+      {error && <div className="error">{error}</div>}
     </div>
   )
 }

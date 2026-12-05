@@ -1,18 +1,26 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { useWorkoutsContext } from "../hooks/useWorkoutsContext";
-import { workoutsUrl } from "../api";
+import { readApiResponse, workoutsUrl } from "../api";
 import "../index.css";
 
 function Students() {
   const { workouts, dispatch } = useWorkoutsContext();
+  const [error, setError] = useState("");
 
   useEffect(() => {
     const fetchStudents = async () => {
-      const response = await fetch(workoutsUrl());
-      const json = await response.json();
+      try {
+        const response = await fetch(workoutsUrl());
+        const json = await readApiResponse(response);
 
-      if (response.ok) {
+        if (!response.ok) {
+          throw new Error(json.error || `Request failed with status ${response.status}`);
+        }
+
+        setError("");
         dispatch({ type: "SET_WORKOUTS", payload: json });
+      } catch (error) {
+        setError(error.message);
       }
     };
 
@@ -37,7 +45,11 @@ function Students() {
         </thead>
 
         <tbody>
-          {students.length === 0 ? (
+          {error ? (
+            <tr>
+              <td colSpan="7" className="empty-message">{error}</td>
+            </tr>
+          ) : students.length === 0 ? (
             <tr>
               <td colSpan="7" className="empty-message">
                 No registered students found.

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useWorkoutsContext } from '../hooks/useWorkoutsContext'
-import { workoutsUrl } from '../api'
+import { readApiResponse, workoutsUrl } from '../api'
 
 const WorkoutForm = () => {
   const { dispatch } = useWorkoutsContext()
@@ -17,18 +17,26 @@ const WorkoutForm = () => {
 
     const workout = {firstName, lastName, phone, course}
     
-    const response = await fetch(workoutsUrl(), {
-      method: 'POST',
-      body: JSON.stringify(workout),
-      headers: {
-        'Content-Type': 'application/json'
-      }
-    })
-    const json = await response.json()
+    let response
+    let json
+    try {
+      response = await fetch(workoutsUrl(), {
+        method: 'POST',
+        body: JSON.stringify(workout),
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      })
+      json = await readApiResponse(response)
+    } catch (error) {
+      setError(error.message)
+      setEmptyFields([])
+      return
+    }
 
     if (!response.ok) {
-      setError(json.error)
-      setEmptyFields(json.emptyFields)
+      setError(json.error || `Request failed with status ${response.status}`)
+      setEmptyFields(json.emptyFields || [])
     }
     if (response.ok) {
       setEmptyFields([])
