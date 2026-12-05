@@ -1,5 +1,6 @@
 import React, { useEffect } from "react";
 import { useWorkoutsContext } from "../hooks/useWorkoutsContext";
+import { workoutsUrl } from "../api";
 import "../index.css";
 
 function Students() {
@@ -7,7 +8,7 @@ function Students() {
 
   useEffect(() => {
     const fetchStudents = async () => {
-      const response = await fetch("/api/workouts");
+      const response = await fetch(workoutsUrl());
       const json = await response.json();
 
       if (response.ok) {

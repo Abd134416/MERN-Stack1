@@ -50,8 +50,8 @@ const createWorkout = async (req, res) => {
 
   // add to the database
   try {
-    const workout = await Workout.create({ firstName, title, load, reps })
-    res.status(200).json(workout)
+    const workout = await Workout.create({ firstName, lastName, phone, course })
+    res.status(201).json(workout)
   } catch (error) {
     res.status(400).json({ error: error.message })
   }

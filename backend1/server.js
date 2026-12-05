@@ -1,6 +1,7 @@
 require('dotenv').config()
 
 const express = require('express')
+const cors = require('cors')
 const mongoose = require('mongoose')
 const workoutRoutes = require('./routes/workouts')
 
@@ -8,6 +9,7 @@ const workoutRoutes = require('./routes/workouts')
 const app = express()
 
 // middleware
+app.use(cors())
 app.use(express.json())
 
 app.use((req, res, next) => {
@@ -23,8 +25,9 @@ mongoose.connect(process.env.MONGO_URI)
   .then(() => {
     console.log('connected to database')
     // listen to port
-    app.listen(process.env.PORT, () => {
-      console.log('listening for requests on port', process.env.PORT)
+    const port = process.env.PORT || 4000
+    app.listen(port, () => {
+      console.log('listening for requests on port', port)
     })
   })
   .catch((err) => {

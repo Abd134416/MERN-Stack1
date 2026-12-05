@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useWorkoutsContext } from '../hooks/useWorkoutsContext'
+import { workoutsUrl } from '../api'
 
 const WorkoutForm = () => {
   const { dispatch } = useWorkoutsContext()
@@ -16,7 +17,7 @@ const WorkoutForm = () => {
 
     const workout = {firstName, lastName, phone, course}
     
-    const response = await fetch('/api/workouts', {
+    const response = await fetch(workoutsUrl(), {
       method: 'POST',
       body: JSON.stringify(workout),
       headers: {
